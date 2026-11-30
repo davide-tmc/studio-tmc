@@ -189,7 +189,29 @@ code{font-family:var(--f-mono);font-size:16px;background:var(--panel2);padding:0
 .foot{color:var(--muted);font-size:12.5px}
 
 @media (max-width:1040px){.main{grid-template-columns:minmax(0,1fr)}.info{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:640px){.zl,.mtag{display:none}.info{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.bubble{font-size:10px;max-width:120px;padding:2px 5px}.log{font-size:16px}}
+.scroller,.world{position:relative}
+.hint{display:none}
+@media (max-width:640px){
+  .wrap{padding-block:14px 40px;gap:12px}
+  .sub{font-size:14px}
+  .btn,.seg button{min-height:40px;padding:9px 12px}
+  .seg .lab{padding:9px 8px}
+  .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cell{padding:8px 10px}
+  .cell .v{font-size:18px}
+  .chip{min-height:44px}
+  .scroller{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+  .scroller::-webkit-scrollbar{display:none}
+  .world{width:820px}
+  .hint{display:block;position:absolute;right:8px;top:8px;background:rgba(25,27,41,.9);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-size:11px;color:var(--muted);pointer-events:none}
+  .side{padding:14px}
+  .side dl{grid-template-columns:minmax(0,1fr);gap:2px}
+  .side dd{margin-bottom:6px}
+  .op{padding:8px 12px 8px 10px}
+  .info{grid-template-columns:minmax(0,1fr)}
+  .log{font-size:16px;height:160px}
+  .loghead span{display:none}
+}
 @media (prefers-reduced-motion:reduce){.bubble,.dim{transition:none}}
 </style>
 
@@ -228,9 +250,12 @@ code{font-family:var(--f-mono);font-size:16px;background:var(--panel2);padding:0
 
   <div class="main">
     <div class="stage" id="stage">
+      <div class="scroller" id="scroller"><div class="world">
       <canvas id="cv" width="560" height="372" role="img" aria-label="Ufficio isometrico in pixel art: Regia al centro, scrivanie degli agenti, biblioteca della memoria, officina degli script, sala render e ufficio di Davide"></canvas>
       <div class="dim" id="dim" style="opacity:0"></div>
       <div class="ov" id="ov"></div>
+      </div></div>
+      <span class="hint" aria-hidden="true">↔ scorri l'ufficio</span>
       <button class="stamp" id="stamp" type="button" hidden>Timbra<small id="stampsub">testi validati</small></button>
     </div>
     <aside class="side" id="side" aria-live="polite"></aside>
@@ -412,7 +437,20 @@ function log(text, cls=""){
 function say(who, text, ms=1800){ who.bubble = { text, until: NOW + ms }; }
 const $ = id => document.getElementById(id);
 const OTHER = { officina:["Officina script","senza AI"], motore:["Sala render","GPT Image 2.6"] };
-function setWho(id){ const p = people[id], o = OTHER[id]; $("b-who").textContent = p ? p.nome : o[0]; $("b-whon").textContent = p ? p.ruolo : (id === "motore" ? (world.engine === "higgsfield" ? "Higgsfield" : "API OpenAI") : o[1]); }
+/* sul telefono l'ufficio si scorre di lato e la vista segue chi sta lavorando */
+const scroller = $("scroller");
+let focusId = "regia", userPan = -1e9;
+["touchstart","wheel","pointerdown"].forEach(ev => scroller.addEventListener(ev, () => { userPan = performance.now(); }, { passive:true }));
+function follow(){
+  const max = scroller.scrollWidth - scroller.clientWidth;
+  if (max <= 2 || performance.now() - userPan < 4000) return;
+  const a = people[focusId];
+  const p = a ? P(a.x, a.y, 16) : focusId === "officina" ? P(10.9,1.7) : focusId === "motore" ? P(15.6,1.0) : P(8.2,6.2);
+  const target = Math.max(0, Math.min(max, p.x / W * scroller.scrollWidth - scroller.clientWidth / 2));
+  const d = target - scroller.scrollLeft;
+  if (Math.abs(d) > 1) scroller.scrollLeft += RM ? d : d * 0.08;
+}
+function setWho(id){ focusId = id; const p = people[id], o = OTHER[id]; $("b-who").textContent = p ? p.nome : o[0]; $("b-whon").textContent = p ? p.ruolo : (id === "motore" ? (world.engine === "higgsfield" ? "Higgsfield" : "API OpenAI") : o[1]); }
 function refreshBoard(){
   $("b-img").textContent = `${world.frames} / 10`;
   $("b-cr").textContent = world.engine === "higgsfield" ? String(world.credits).replace(".",",") : "a consumo";
@@ -978,6 +1016,7 @@ function frame(t){
   update(dt);
   render();
   syncBubbles();
+  follow();
   requestAnimationFrame(frame);
 }
 syncEngine(); syncPlay();

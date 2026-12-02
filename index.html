@@ -91,7 +91,7 @@
 /* Layout: un open space isometrico al centro, il tabellone sopra, la tessera di lato, il registro sotto. Un solo look: l'ufficio di sera. */
 :root{
   --bg:#191b29; --panel:#22253a; --panel2:#2b2f49; --ink:#efe9dc; --muted:#a6a9c6; --line:#3a3f5e;
-  --capire:#6fa8dc; --decidere:#b892e6; --scrivere:#7cc79c; --disegnare:#eba862; --consegnare:#5ec4c8; --davide:#f07470;
+  --capire:#6fa8dc; --decidere:#b892e6; --scrivere:#7cc79c; --disegnare:#eba862; --arancio:#eba862; --consegnare:#5ec4c8; --davide:#f07470; --foreplay:#f4efe6; --libere:#5fcf7a; --higgsfield:#e9f23a; --attivo:#4fe36a;
   --f-display:"Pixelify Sans", "Courier New", monospace;
   --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"VT323", ui-monospace, "Cascadia Mono", monospace;
@@ -110,6 +110,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn:hover{border-color:var(--muted)}
 .btn:focus-visible,.chip:focus-visible,.zl:focus-visible,.op:focus-visible,.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{background:var(--panel);border:0;padding:7px 10px;font-family:var(--f-display);font-size:14px;line-height:1;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--panel2);color:var(--ink)}
@@ -123,6 +124,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:0}
 
 .timeline{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.tlg{flex:0 0 auto;display:flex;flex-direction:column;gap:5px}
+.tlh{font-size:11px;color:var(--muted);white-space:nowrap;padding:0 2px 4px;border-bottom:3px solid var(--c)}
+.tlh b{font-family:var(--f-display);font-weight:500;color:var(--c);margin-right:4px}
+.tlc{display:flex;gap:6px}
+.timeline{gap:14px !important}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 8px 5px;min-width:64px;text-align:left;border-top:3px solid var(--c,var(--line))}
 .chip .cn{font-family:var(--f-display);font-size:14px}
 .chip .ct{font-size:11px;color:var(--muted);display:block;white-space:nowrap}
@@ -136,9 +142,14 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .ov{position:absolute;inset:0;pointer-events:none}
 .zl{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:rgba(25,27,41,.86);border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-size:11.5px;line-height:1.3;white-space:nowrap;color:var(--ink)}
 .zl:hover{border-color:var(--ink)}
+.zs{position:absolute;transform:translate(0,-50%);pointer-events:none;font-family:var(--f-display);font-size:11px;line-height:1;letter-spacing:.04em;text-transform:uppercase;color:#1b1510;background:var(--c);padding:3px 6px;box-shadow:2px 2px 0 #0a0b12;white-space:nowrap;opacity:.95}
 .zl i{font-style:normal;display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;background:var(--c)}
 .mtag{position:absolute;transform:translate(-50%,-100%);font-family:var(--f-mono);font-size:15px;line-height:1;padding:2px 5px;border-radius:3px;white-space:nowrap}
 .mtag.on{background:var(--disegnare);color:#1b1407}
+.mtag.on.hf{background:var(--higgsfield)}
+.mtag.on:not(.hf){background:#f4efe6}
+.mtag.off{text-decoration:none}
+.mtag .led{display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--attivo);box-shadow:0 0 0 1px #1b1407,0 0 6px var(--attivo);vertical-align:0}
 .mtag.off{background:#3a3d52;color:#b9bbd0;text-decoration:line-through}
 .bubble{position:absolute;transform:translate(-50%,-100%);background:#fbf7ee;color:#1d1f2e;border-radius:6px;padding:3px 7px;font-size:11.5px;line-height:1.3;max-width:180px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:opacity .2s}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-4px;border:4px solid transparent;border-top-color:#fbf7ee;border-bottom:0}
@@ -148,21 +159,45 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .stamp{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);pointer-events:auto;background:var(--davide);color:#1d0f0f;border:0;border-radius:8px;padding:10px 16px;font-family:var(--f-display);font-size:17px;box-shadow:0 3px 0 #8f3633}
 .stamp small{display:block;font-family:var(--f-body);font-size:11px;opacity:.85}
 
-.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.side .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--c,var(--muted))}
-.side h2{font-family:var(--f-display);font-size:24px;line-height:1.1;margin:0;text-wrap:balance}
-.side .role{color:var(--muted);margin:0}
-.side dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;font-size:14px}
-.side dt{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding-top:3px}
-.side dd{margin:0;min-width:0}
-.side .improve{border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
-.side .improve b{font-family:var(--f-display);font-weight:500;color:var(--disegnare)}
-.side .back{align-self:flex-start;background:none;border:0;padding:0;color:var(--muted);font-size:13px;text-decoration:underline}
+/* il pannello di lato è un foglio di Note in pixel art: carta bianca, banda gialla in alto */
+.side{--paper:#fffdf6;--pink:#1f1b17;--pmuted:#6b625a;--pline:#e4dccf;--notes:#f6c515;
+  position:relative;background:var(--paper);color:var(--pink);border:3px solid #15120f;border-radius:0;box-shadow:6px 6px 0 #0a0b12;
+  padding:30px 16px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.side::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:var(--notes);
+  box-shadow:0 3px 0 #c99d00}
+.side::after{content:"";position:absolute;left:0;right:0;top:17px;height:3px;
+  background:repeating-linear-gradient(90deg,#c99d00 0 6px,transparent 6px 12px)}
+.side .eyebrow{align-self:flex-start;font-family:var(--f-display);font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--c,var(--notes));color:#1b1510;padding:2px 7px;box-shadow:2px 2px 0 #15120f}
+.side h2{font-family:var(--f-display);font-size:26px;line-height:1.1;margin:0;text-wrap:balance;color:var(--pink)}
+.side .role{color:var(--pmuted);margin:0}
+.side p{margin:0}
+.side dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 12px;font-size:14px}
+.side dt{color:var(--pmuted);font-family:var(--f-display);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:7px 0 6px;border-top:2px dotted var(--pline)}
+.side dd{margin:0;min-width:0;padding:6px 0;border-top:2px dotted var(--pline)}
+.side .improve{border-top:3px solid var(--pink);padding-top:10px;font-size:14px}
+.side .improve b{font-family:var(--f-display);font-weight:500;background:var(--notes);padding:0 4px}
+.side .back{align-self:flex-start;background:none;border:0;padding:0;color:#8a6a00;font-family:var(--f-display);font-size:14px}
+.side .back:hover{text-decoration:underline}
 .side ul{margin:0;padding-left:18px}
-.side li{margin:2px 0}
+.side li{margin:3px 0}
+.side code{background:#f0eadf;color:var(--pink)}
+.side .foot{color:var(--pmuted)}
+.side .sq{display:inline-block;width:9px;height:9px;margin-right:5px;box-shadow:1px 1px 0 #15120f;vertical-align:0}
+.side .todo{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.side .todo li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;margin:0}
+.side .todo li::before{content:"";width:12px;height:12px;margin-top:3px;border:2px solid var(--pink);background:var(--paper)}
+.side .todo li.ok::before{background:var(--notes);box-shadow:inset 0 0 0 2px var(--paper)}
+.side .todo li.ok{color:var(--pmuted)}
+.side .todo .ed{display:block;font-size:13px;color:#8f2f2b}
+.side h4{font-family:var(--f-display);font-weight:500;font-size:15px;margin:4px 0 0;border-top:3px solid var(--pink);padding-top:8px}
+.side .back:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 code{font-family:var(--f-mono);font-size:16px;background:var(--panel2);padding:0 4px;border-radius:3px;word-break:break-word}
 
-.ops{display:flex;flex-wrap:wrap;gap:6px}
+.ops{display:flex;flex-wrap:wrap;gap:10px 18px}
+.opg{display:flex;flex-direction:column;gap:4px}
+.opgh{font-family:var(--f-display);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.opgr{display:flex;flex-wrap:wrap;gap:6px}
 .op{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 8px;font-size:13px}
 .op i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c)}
 
@@ -173,7 +208,9 @@ code{font-family:var(--f-mono);font-size:16px;background:var(--panel2);padding:0
 .log .bk{color:#d8c4f4}
 .log .rb{color:var(--scrivere)}
 .log .mo{color:var(--disegnare)}
-.loghead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:-8px}
+.loghead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 12px;margin-bottom:-6px}
+.loghead span{display:block}
+.controls.mini .btn,.controls.mini .seg button{font-size:13px;padding:6px 10px}
 .loghead h3,.info h3{font-family:var(--f-display);font-size:18px;margin:0;font-weight:500}
 .loghead span{font-size:12px;color:var(--muted)}
 
@@ -187,6 +224,11 @@ code{font-family:var(--f-mono);font-size:16px;background:var(--panel2);padding:0
 .split{display:flex;height:14px;border-radius:3px;overflow:hidden;margin:2px 0}
 .split span{flex:1}
 .foot{color:var(--muted);font-size:12.5px}
+.info h3{display:flex;align-items:center;gap:8px}
+.px{display:inline-block;width:24px;height:24px;flex:0 0 24px}
+.px svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+.card.light{background:#fffdf6;color:#1f1b17;border:3px solid #15120f;border-radius:0;box-shadow:6px 6px 0 #0a0b12}
+.card.light .foot{color:#6b625a}
 
 @media (max-width:1040px){.main{grid-template-columns:minmax(0,1fr)}.info{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .scroller,.world{position:relative}
@@ -204,7 +246,7 @@ code{font-family:var(--f-mono);font-size:16px;background:var(--panel2);padding:0
   .scroller::-webkit-scrollbar{display:none}
   .world{width:820px}
   .hint{display:block;position:absolute;right:8px;top:8px;background:rgba(25,27,41,.9);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-size:11px;color:var(--muted);pointer-events:none}
-  .side{padding:14px}
+  .side{padding:28px 14px 14px}
   .side dl{grid-template-columns:minmax(0,1fr);gap:2px}
   .side dd{margin-bottom:6px}
   .op{padding:8px 12px 8px 10px}
@@ -219,16 +261,17 @@ code{font-family:var(--f-mono);font-size:16px;background:var(--panel2);padding:0
   <header>
     <div>
       <h1>Studio TMC al lavoro</h1>
-      <p class="sub">Il flusso delle Meta Ads com'è oggi: la <b>Regia</b> convoca gli uffici, gli agenti si passano i quaderni, gli script controllano e a ogni passo si consulta la <b>memoria</b>. Replay su un set <b>un centro acustico · Black Friday</b>, senza mostrare le creative.</p>
+      <p class="sub">La simulazione di come nasce un <b>set di creatività immagine</b> per Meta Ads, sia per il lancio di una campagna sia per il suo <b>refresh</b>. L'esempio è un refresh, <b>Pontoni · Black Friday</b>: il sistema parte da ciò che sa già, perché prima di lavorare ogni ufficio consulta la <b>memoria</b> del cliente e i risultati del giro prima. La Regia convoca gli uffici, gli agenti si passano i quaderni, gli script controllano. Le creative non si vedono.</p>
     </div>
     <div class="controls">
-      <button class="btn primary" id="play" type="button">Pausa</button>
+      <button class="btn primary js-play" id="play" type="button">Pausa</button>
       <div class="seg" role="group" aria-label="Velocità">
+        <button type="button" data-sp="0.5" aria-pressed="false">0,5×</button>
         <button type="button" data-sp="1" aria-pressed="true">1×</button>
         <button type="button" data-sp="2" aria-pressed="false">2×</button>
         <button type="button" data-sp="4" aria-pressed="false">4×</button>
       </div>
-      <button class="btn" id="restart" type="button">Ricomincia</button>
+      <button class="btn js-restart" id="restart" type="button">Ricomincia</button>
       <div class="seg" role="group" aria-label="Motore immagini">
         <span class="lab">Motore</span>
         <button type="button" data-en="higgsfield" aria-pressed="true">Higgsfield</button>
@@ -240,10 +283,10 @@ code{font-family:var(--f-mono);font-size:16px;background:var(--panel2);padding:0
   <section class="board" aria-label="Tabellone del set">
     <div class="cell"><div class="k">Passo</div><div class="v" id="b-step">1</div><div class="n" id="b-stepn">Conosci il cliente</div></div>
     <div class="cell"><div class="k">Al lavoro</div><div class="v" id="b-who">Regia</div><div class="n" id="b-whon">orchestratore</div></div>
-    <div class="cell"><div class="k">Set</div><div class="v">10 creative</div><div class="n"><span class="dot" style="background:var(--decidere)"></span>5 Foreplay · <span class="dot" style="background:var(--consegnare)"></span>5 libere</div></div>
+    <div class="cell"><div class="k">Set</div><div class="v">10 creative</div><div class="n"><span class="dot" style="background:var(--foreplay)"></span>5 Foreplay · <span class="dot" style="background:var(--libere)"></span>5 libere</div></div>
     <div class="cell"><div class="k">Immagini</div><div class="v" id="b-img">0 / 10</div><div class="n">max 1 rigenerazione a creativa</div></div>
-    <div class="cell"><div class="k">Crediti</div><div class="v" id="b-cr">0</div><div class="n" id="b-crn">3,5 a creativa su Higgsfield</div></div>
-    <div class="cell"><div class="k">Controlli a macchina</div><div class="v" id="b-ck">0 / 8</div><div class="n">senza AI, costo zero</div></div>
+    <div class="cell"><div class="k">Costo</div><div class="v" id="b-cr">0,00 €</div><div class="n" id="b-crn">Higgsfield · 0,13 € a creativa</div></div>
+    <div class="cell"><div class="k">Controlli attivi</div><div class="v" id="b-ck">0 / 8</div><div class="n">script senza AI, costo zero</div></div>
   </section>
 
   <nav class="timeline" id="timeline" aria-label="Passi del flusso"></nav>
@@ -263,39 +306,58 @@ code{font-family:var(--f-mono);font-size:16px;background:var(--panel2);padding:0
 
   <div class="ops" id="ops" aria-label="Operatori"></div>
 
-  <div class="loghead"><h3>Registro dell'ufficio</h3><span>ogni riga è un'azione del flusso vero</span></div>
+  <div class="loghead"><div><h3>Registro dell'ufficio</h3><span>ogni riga è un'azione del flusso vero</span></div>
+    <div class="controls mini">
+      <button class="btn primary js-play" type="button">Pausa</button>
+      <div class="seg" role="group" aria-label="Velocità del registro">
+        <button type="button" data-sp="0.5" aria-pressed="false">0,5×</button>
+        <button type="button" data-sp="1" aria-pressed="true">1×</button>
+        <button type="button" data-sp="2" aria-pressed="false">2×</button>
+        <button type="button" data-sp="4" aria-pressed="false">4×</button>
+      </div>
+      <button class="btn js-restart" type="button">Ricomincia</button>
+    </div></div>
   <div class="log" id="log" aria-label="Registro eventi"></div>
 
   <section class="info">
     <div class="card">
-      <h3>Quando entra Davide</h3>
+      <h3><span class="px" data-px="davide"></span>Quando entra Davide</h3>
       <ol>
         <li><b>Passo 1</b> · detta il brief e il numero di creative <span class="tag">domanda</span></li>
-        <li><b>Passo 3</b> · dice chi ha vinto e chi non ha speso <span class="tag">domanda</span></li>
-        <li><b>Passo 9</b> · valida i testi, unico stop prima delle immagini <span class="tag stop">stop</span></li>
+        <li><b>Passo 2</b> · dice chi ha vinto e chi non ha speso <span class="tag">domanda</span></li>
+        <li><b>Passo 10</b> · valida i testi di tutte e 10, unico stop prima delle immagini <span class="tag stop">stop</span></li>
         <li><b>Passo 16</b> · approva, chiede un ritocco o scarta <span class="tag stop">stop</span></li>
       </ol>
       <p class="foot">Ogni sua correzione diventa una regola nella memoria o uno script, così nel set dopo lo stesso errore non si ripete.</p>
     </div>
     <div class="card">
-      <h3>Quante immagini</h3>
-      <div class="split" aria-hidden="true"><span style="background:var(--decidere)"></span><span style="background:var(--consegnare)"></span></div>
+      <h3><span class="px" data-px="immagini"></span>Quante immagini</h3>
+      <div class="split" aria-hidden="true"><span style="background:var(--foreplay)"></span><span style="background:var(--libere)"></span></div>
       <ul>
         <li><b>10 a set</b>: Davide dice il numero all'inizio.</li>
         <li><b>5 da Foreplay</b>: lo scout pesca 10 riferimenti a caso, lo stratega ne sceglie 5, copywriter e art director costruiscono le creative su quelli.</li>
-        <li><b>5 in regia libera</b>: la Regia costruisce le creative a carta bianca, guidata dalle skill di pensiero laterale, anti-slop e design gate.</li>
+        <li><b>5 in regia libera</b>: la Regia scrive e costruisce le creative a carta bianca, guidata dalle skill di pensiero laterale, anti-slop e design gate.</li>
         <li>Una rigenerazione al massimo, poi si cambia strada.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>La storia del motore</h3>
-      <p>Fino al 26 novembre l'<b>API di OpenAI</b> generava le immagini. Il 27 la direzione ha scelto <b>Higgsfield</b>: un abbonamento da 20.000 crediti al mese per tutto il team.</p>
-      <p>Il cambio ha toccato una sola stanza, la sala render. Modello, misura e qualità sono rimasti gli stessi: GPT Image 2.6, 1536×1920, xhigh. Prova l'interruttore in alto.</p>
+      <h3><span class="px" data-px="motore"></span>Due modi di generare</h3>
+      <p>Le immagini si possono generare in due modi:</p>
+      <ul>
+        <li><b>Higgsfield</b>, in uso: abbonamento a crediti, circa 0,13 € a creativa.</li>
+        <li><b>API di OpenAI</b>, pronta: si paga ogni immagine a consumo, circa 0,13 €.</li>
+      </ul>
+      <p>Un set da 10 costa circa 1,30 €. Modello, misura e qualità restano gli stessi: GPT Image 2.6, 1536×1920, xhigh. Prova l'interruttore Motore in alto.</p>
     </div>
-    <div class="card">
-      <h3>Un ufficio, 13 clienti</h3>
-      <p>Il flusso è lo stesso per tutti. Cambia il cassetto che la Regia apre nell'archivio: regole 🔒, testi validati, logo, errori frequenti.</p>
-      <p>Nel Black Friday di un centro acustico, per esempio, «sconto» e «-20%» valgono solo in quel progetto. Tutte le altre regole del cliente restano.</p>
+    <div class="card light">
+      <h3><span class="px" data-px="clienti"></span>Tanti clienti, un solo metodo</h3>
+      <p>Lo Studio lavora per <b>14 clienti</b> con lo stesso flusso: amuseapp, Varini, Pontoni, IASME, Preti (EDPI), Di Domenico, Esthelogue, Carraro, GrafiPrint, Balducci, Private Escapes, AI Manager, Capital Advisory e TMC stessa.</p>
+      <ul>
+        <li><b>Memoria ordinata uguale per tutti</b>: le regole generali in 6 aree, e per ogni cliente un cassetto con le sue regole 🔒, i testi già validati, il logo e gli errori frequenti.</li>
+        <li><b>Skill complete per tutti</b>: pensiero laterale, anti-slop e design gate valgono per ogni cliente.</li>
+        <li><b>Un cliente nuovo</b> parte dal modello del cassetto e lavora come gli altri dal primo set.</li>
+      </ul>
+      <p class="foot">Nel Black Friday di Pontoni, per esempio, «sconto» e «-20%» valgono solo in quel progetto: le altre regole del cliente restano.</p>
     </div>
   </section>
 </div>
@@ -342,65 +404,78 @@ const ROBOTS = [
 ];
 const PEOPLE = {
   regia:   { nome:"Regia", ruolo:"orchestratore", col:"#5ec4c8", home:[8.2,6.15], shirt:"#5ec4c8", hair:"#2b2233", skin:"#f1c7a1", acc:"headset" },
-  ascolto: { nome:"Ascolto del mercato", ruolo:"Sonnet", col:"#6fa8dc", home:[3.1,4.25], shirt:"#6fa8dc", hair:"#7a4a2a", skin:"#e0ac86", acc:"headphones", obj:"cuffie" },
-  scout:   { nome:"Scout", ruolo:"Opus", col:"#b892e6", home:[3.1,9.25], shirt:"#b892e6", hair:"#1f1a1a", skin:"#c99472", acc:"cap", obj:"scatola" },
-  stratega:{ nome:"Stratega", ruolo:"Fable", col:"#9b7fd8", home:[6.1,11.25], shirt:"#8f78d0", hair:"#cfc8bb", skin:"#f0c9a8", acc:"tie", obj:"lavagna" },
-  copy:    { nome:"Copywriter", ruolo:"Opus", col:"#7cc79c", home:[9.1,11.25], shirt:"#7cc79c", hair:"#d58a3a", skin:"#f3cfb0", acc:"pencil", obj:"macchina" },
-  italiano:{ nome:"Controllo italiano", ruolo:"Sonnet", col:"#a5d6b8", home:[11.4,11.25], shirt:"#a5d6b8", hair:"#5a3a24", skin:"#b98262", acc:"glasses", obj:"vocabolario" },
-  ad:      { nome:"Art director", ruolo:"Opus", col:"#eba862", home:[11.1,4.25], shirt:"#eba862", hair:"#2a1d18", skin:"#ecbd98", acc:"beret", obj:"tavolo" },
+  ascolto: { nome:"Ascolto del mercato", ruolo:"Sonnet", col:"#6fa8dc", home:[2.6,4.6], shirt:"#6fa8dc", hair:"#7a4a2a", skin:"#e0ac86", acc:"headphones", obj:"cuffie" },
+  scout:   { nome:"Scout", ruolo:"Opus", col:"#b892e6", home:[1.9,9.6], shirt:"#b892e6", hair:"#1f1a1a", skin:"#c99472", acc:"cap", obj:"scatola" },
+  stratega:{ nome:"Stratega", ruolo:"Fable", col:"#9b7fd8", home:[11.55,11.75], shirt:"#8f78d0", hair:"#cfc8bb", skin:"#f0c9a8", acc:"tie", obj:"lavagna" },
+  copy:    { nome:"Copywriter", ruolo:"Opus", col:"#7cc79c", home:[5.9,11.3], shirt:"#7cc79c", hair:"#d58a3a", skin:"#f3cfb0", acc:"pencil", obj:"macchina" },
+  italiano:{ nome:"Controllo italiano", ruolo:"Sonnet", col:"#a5d6b8", home:[11.3,3.0], shirt:"#a5d6b8", hair:"#5a3a24", skin:"#b98262", acc:"glasses", obj:"vocabolario" },
+  ad:      { nome:"Art director", ruolo:"Opus", col:"#eba862", home:[8.3,11.3], shirt:"#eba862", hair:"#2a1d18", skin:"#ecbd98", acc:"beret", obj:"tavolo" },
   davide:  { nome:"Davide", ruolo:"decide", col:"#f07470", home:[15.85,10.2], shirt:"#f07470", hair:"#3a2a20", skin:"#eec29c", acc:"hood" },
 };
 const CARDS = {
   regia: { eyebrow:"Direzione di produzione", c:"var(--consegnare)", nome:"Regia", role:"Orchestratore: creative strategist lead e responsabile di produzione",
-    rows:[["Modello","Claude Opus"],["Passi","1, 3, 6, 8, 9-bis, 11-15"],["Quando","Sempre: apre il set e lo chiude."],["Riceve","Le parole di Davide, la scheda del cliente, la landing."],["Consegna","Le convocazioni agli uffici, i controlli, il set finito col nome inserzione."],["Mai","Fare il lavoro degli altri uffici. Generare prima che Davide validi i testi."],["Memoria","È l'unica a vederla intera."]],
-    improve:"Sulle 5 creative libere Davide ha bocciato bottoni identici e grafiche simili tra loro (set di un museo, W48): dal 26/11 il controllo di varianza misura anche colore e forma della CTA. In un set di novembre l'art director ha iniziato a lavorare prima che la Regia leggesse il PDF compilato da Davide." },
-  ascolto: { eyebrow:"Passo 1b", c:"var(--capire)", nome:"Ascolto del mercato", role:"Ricercatore di mercato e social listening",
+    rows:[["Modello","Claude Opus"],["Passi","1, 2, 6, 8, 11 (libere), 12-15"],["Quando","Sempre: apre il set e lo chiude."],["Riceve","Le parole di Davide, la scheda del cliente, la landing."],["Consegna","Le convocazioni agli uffici, i controlli, il set finito col nome inserzione."],["Mai","Fare il lavoro degli altri uffici. Generare prima che Davide validi i testi."],["Memoria","È l'unica a vederla intera."]],
+    improve:"Sulle 5 creative libere di amuseapp (W48) Davide ha bocciato bottoni identici e grafiche simili tra loro: ora il controllo di varianza misura anche colore e forma della CTA. In un set di novembre l'art director ha iniziato a lavorare prima che la Regia leggesse il PDF compilato da Davide." },
+  ascolto: { eyebrow:"Passo 3", c:"var(--capire)", nome:"Ascolto del mercato", role:"Ricercatore di mercato e social listening",
     rows:[["Modello","Claude Sonnet"],["Quando","Una volta per campagna, poi ogni due mesi circa."],["Riceve","Brief, landing, documenti del cliente."],["Consegna","voce-dei-clienti.md: solo frasi vere, ognuna con la sua fonte."],["Mai","Riassumere a parole sue. Scrivere copy o strategia."],["Tetti","12 ricerche, 10 pagine: costa poco."]],
     improve:"In errori.md questa stanza ha zero errori registrati." },
-  scout: { eyebrow:"Passo 4", c:"var(--decidere)", nome:"Scout dei riferimenti", role:"Creative researcher",
+  scout: { eyebrow:"Passo 5", c:"var(--decidere)", nome:"Scout dei riferimenti", role:"Creative researcher",
     rows:[["Modello","Claude Opus"],["Quando","A ogni set, prima dello stratega."],["Riceve","Solo il numero di creative. Niente strategia, così pesca lontano."],["Consegna","0-riferimenti.md: 10 ads dalla board Foreplay #validate (15 oltre le 7 creative), parole contate una per una."],["Mai","Cercare per settore. Scegliere quale riferimento va a quale creativa."],["Memoria","Foreplay · 🔒 scheletro solo da un riferimento visto"]],
     improve:"Zero errori registrati: è la stanza più stabile." },
-  stratega: { eyebrow:"Passi 2 e 5", c:"var(--decidere)", nome:"Stratega", role:"Head of strategy a risposta diretta",
+  stratega: { eyebrow:"Passi 4 e 6 · 👑 la mente del set", c:"var(--decidere)", nome:"Stratega", role:"Head of strategy a risposta diretta",
     rows:[["Modello","Claude Fable"],["Quando","Una volta per campagna l'archivio, poi a ogni set la griglia."],["Riceve","Esiti del giro prima, riferimenti già pescati, voce dei clienti, landing."],["Consegna","archivio-strategico.md con la scheda refresh · 0-griglia.md a 11 colonne, il contratto per tutti."],["Mai","Scrivere il copy, pescare riferimenti, scegliere la grafica."],["Memoria","Marketing: inconsapevoli, livelli, decisore · 🔒 creative strategist"]],
-    improve:"In un set di novembre ha proposto un angolo assente dalla landing («linee morbide e femminili»). Su un altro cliente ha ricavato gli angoli dalle creative vincenti e ha lasciato da parte la matrice del cliente." },
+    improve:"In un set di novembre ha proposto un angolo assente dalla landing («linee morbide e femminili»). Su amuseapp ha ricavato gli angoli dalle creative vincenti e ha lasciato da parte la matrice del cliente: ora la griglia lo controlla." },
   copy: { eyebrow:"Passo 7", c:"var(--scrivere)", nome:"Copywriter", role:"Senior copywriter italiano a risposta diretta",
     rows:[["Modello","Claude Opus"],["Quando","Una volta per set, in una sola passata."],["Riceve","La griglia e l'abbinamento creativa e riferimento."],["Consegna","2-copy.md: 3 testi per creativa, primary e headline Meta, la riga IL TESTO DICE."],["Mai","Scegliere concept, font, colori o posizioni."],["Memoria","Anti AI-slop 🔒 · errori frequenti del cliente"]],
-    improve:"Un set di ottobre: testi più lunghi di quanto il riferimento regga. In un set di novembre una fake story rifatta 3 volte." },
-  italiano: { eyebrow:"Passo 8", c:"var(--scrivere)", nome:"Controllo dell'italiano", role:"Editor di lingua italiana",
+    improve:"Esthelogue (W42): testi più lunghi di quanto il riferimento regga. Pontoni Nuance Plus (W47): una fake story rifatta 3 volte." },
+  italiano: { eyebrow:"Passo 9 · 🚨 Polizia dei controlli", c:"#e8c94a", nome:"Controllo dell'italiano", role:"Editor di lingua italiana",
     rows:[["Modello","Claude Sonnet"],["Quando","Su ogni testo, prima che Davide lo veda."],["Riceve","Le stringhe che vanno sull'immagine e nel post."],["Consegna","Un verdetto per riga: OK oppure SBAGLIATA, col motivo e la riscrittura."],["Mai","Giudicare il marketing."],["Memoria","🔒 controllo italiano · 🔒 ordine piano · skill anti-slop"]],
-    improve:"Una ripetizione di suono («novità… novità») in un testo di Davide è passata senza segnalazione (set di novembre)." },
-  ad: { eyebrow:"Passo 10", c:"var(--disegnare)", nome:"Art director", role:"Senior art director social",
+    improve:"Una ripetizione di suono («novità… novità») in un testo di Davide è passata senza segnalazione (Pontoni Nuance Plus, W47)." },
+  ad: { eyebrow:"Passo 11", c:"var(--disegnare)", nome:"Art director", role:"Senior art director social",
     rows:[["Modello","Claude Opus"],["Quando","Solo dopo che Davide ha validato i testi."],["Riceve","Griglia, abbinamento, testi validati, riferimenti, scheda cliente. La strategia resta fuori: stanze isolate."],["Consegna","concept-doc.md: concept S1-S7, brief immagine, prompt JSON."],["Mai","Toccare le parole validate. Scegliere i riferimenti."],["Memoria","Tecniche: creativa a livelli, 🔒 solo sans · logo PNG reale"]],
-    improve:"Troppi elementi e livelli in una colonna stretta (un corso, W47). Colori cupi e testo bianco su fondo scuro (un museo, W47)." },
-  officina: { eyebrow:"Senza AI", c:"var(--scrivere)", nome:"Officina degli script", role:"Controlli a macchina: misurano in pochi secondi, a costo zero",
-    rows:[["Chi","37 script Python e Node"],["Passi","3, 6, 8, 11, 13, 14"],["Consegna","OK, AVVISO o NON PASSA, con i numeri."],["Mai","Giudicare il gusto: resta a Davide."]],
+    improve:"Troppi elementi e livelli in una colonna stretta (Varini, W47). Colori cupi e testo bianco su fondo scuro (amuseapp, W47)." },
+  officina: { eyebrow:"🚨 Polizia dei controlli", c:"#e8c94a", nome:"Officina degli script", role:"La polizia dei controlli: script senza AI che misurano in pochi secondi, a costo zero. Quando uno lavora, si accende il lampeggiante.",
+    rows:[["Chi","37 script Python e Node"],["Passi","2, 6, 9, 12, 14"],["Consegna","OK, AVVISO o NON PASSA, con i numeri."],["Mai","Giudicare il gusto: resta a Davide."]],
     list: ROBOTS.map(r => `<code>${r.nome}</code> ${r.cosa}`),
     improve:"Con «cut out» nel prompt il motore ha restituito PNG trasparenti e l'OCR non leggeva il testo (set di fine novembre). Regola: un errore misurabile diventa uno script già alla prima volta." },
-  motore: { eyebrow:"Passo 12", c:"var(--disegnare)", nome:"Sala render", role:"GPT Image 2.6 · 1536×1920 · qualità xhigh",
-    rows:[["Oggi","Higgsfield via MCP: 3,5 crediti a creativa, lotti fino a 12 in parallelo."],["Prima","API OpenAI, fino al 26/11/2026."],["Il cambio","Deciso dalla direzione il 27/11. Ha toccato solo questa stanza: stratega, copy, controlli, art director e validazioni sono rimasti identici."],["Riceve","I prompt composti e le reference reali."],["Consegna","Il set intero, in un solo giro."],["Mai","Qualità media, o una creativa di prova da sola."]],
+  motore: { eyebrow:"Passo 13", c:"var(--disegnare)", nome:"Sala render", role:"GPT Image 2.6 Sunburst · 1536×1920 · qualità xhigh",
+    rows:[["Modo 1","<b>Higgsfield</b> (in uso): abbonamento a crediti, circa 0,13 € a creativa. Lotti fino a 12 in parallelo."],["Modo 2","<b>API OpenAI</b> (pronta): a consumo, circa 0,13 € a creativa, fatturata a parte. Basta la chiave API."],["Un set da 10","Circa 1,30 € in tutti e due i modi. Con una rigenerazione a creativa al massimo, fino a 2,60 €."],["Cambia","Solo la sala render: testi, controlli e validazioni restano identici."],["Riceve","I prompt composti e le reference reali."],["Consegna","Il set intero, in un solo giro."],["Mai","Qualità media, o una creativa di prova da sola."]],
     improve:"Su Higgsfield mancano ancora i ritocchi a riquadro (markup e complexity): si prova la maschera." },
   davide: { eyebrow:"Chi decide", c:"var(--davide)", nome:"Davide", role:"Direttore creativo",
-    rows:[["Passi","1 e 3 (domande), 9 e 16 (stop)"],["Riceve","Il PDF dei testi e il set finito col PDF finale."],["Consegna","✓, ✗ o la sua riscrittura."],["Poi","Le sue parole diventano regole: memoria, scheda cliente o script."]],
+    rows:[["Passi","1 e 2 (domande), 10 e 16 (stop)"],["Riceve","Il PDF dei testi e il set finito col PDF finale."],["Consegna","✓, ✗ o la sua riscrittura."],["Poi","Le sue parole diventano regole: memoria, scheda cliente o script."]],
     improve:"Due stop per set: tutto il resto gira da solo." },
   brain: { eyebrow:"Second brain", c:"var(--decidere)", nome:"La memoria", role:"Oltre 230 file in 6 aree. Ogni file tiene solo la regola attuale; le 🔒 non si cancellano mai.",
-    list: AREAS.map(a => `<b style="color:${a.col}">${a.nome}</b> · ${a.n}. ${a.cosa} <span style="color:var(--muted)">Legge: ${a.chi}.</span>`),
+    list: AREAS.map(a => `<i class="sq" style="background:${a.col}"></i><b>${a.nome}</b> · ${a.n}. ${a.cosa} <span style="color:var(--pmuted)">Legge: ${a.chi}.</span>`),
     improve:"Il lint della memoria cerca link rotti, regole doppie e contraddizioni tra due regole attive." },
   archivio: { eyebrow:"Archivio clienti", c:"var(--davide)", nome:"Il cassetto del cliente", role:"13 cassetti, uno per cliente. Il flusso è lo stesso, cambia il cassetto.",
-    list:["<code>_cliente.md</code> le 🔒 dalle linee guida del cliente: tono sanitario, mai prezzi degli apparecchi, mai «prova gratuita» né «30 giorni», mai «amplificatori»",
+    list:["<code>_cliente.md</code> le 🔒 dalle linee guida di Pontoni: tono sanitario, mai prezzi degli apparecchi, mai «prova gratuita» né «30 giorni», mai «amplificatori»",
       "<code>_progetto.md</code> Black Friday: «sconto» e «-20%» ammessi solo qui, le altre regole restano",
       "<code>_errori-frequenti.md</code> E1 testo troppo lungo per il riferimento · E2 logo sbagliato per il progetto",
       "<code>_copy-validati.md</code> la banca dei testi approvati da Davide",
       "<code>_logo-riferimento.json</code> Black Friday: senza logo"],
     improve:"Una regola vive in un posto solo: quelle trovate fuori scheda si spostano subito nel _progetto.md." },
-  foreplay: { eyebrow:"Fonte dei riferimenti", c:"var(--decidere)", nome:"Foreplay #validate", role:"La board delle ads vincenti salvate",
+  foreplay: { eyebrow:"Fonte dei riferimenti", c:"var(--foreplay)", nome:"Foreplay #validate", role:"La board delle ads vincenti salvate",
     rows:[["Come","Lo scout pesca da momenti di salvataggio lontani tra loro (giorni-a-caso.py), mai ads salvate vicine."],["Quante","10 a set, 15 se il set supera 7 creative."],["Perché","Varianza: ogni creativa copia uno scheletro diverso."]] },
 };
+
+/* ---------- costi reali di una creativa (GPT Image 2.6 Sunburst, 1536×1920, xhigh) ----------
+   Higgsfield: 3,5 crediti a immagine, preventivo del connettore Higgsfield del 01/12/2026.
+   Euro per credito: listino Ultra (129 $ per 3.000 crediti, circa 0,043 $), stima per un account personale.
+   API OpenAI: 30 $ per milione di token immagine in uscita; 1536×1920 in xhigh sono circa 4.600 token
+   (2.459 a 1024×1536 secondo i calcolatori pubblici, scalati per i pixel), più i riferimenti in entrata.
+   Cambio indicativo: 1 $ = 0,86 €. */
+const COSTI = {
+  higgsfield:{ crediti:3.5, euroCredito:0.037, nome:"Higgsfield", come:"abbonamento a crediti del team" },
+  openai:{ euroImmagine:0.13, nome:"API OpenAI", come:"a consumo, fatturata a parte" },
+};
+const euroCreativa = en => Math.round((en === "higgsfield" ? COSTI.higgsfield.crediti * COSTI.higgsfield.euroCredito : COSTI.openai.euroImmagine) * 100) / 100;
+const euro = v => v.toFixed(2).replace(".", ",") + " €";
 
 /* ---------- mondo ---------- */
 const people = {};
 for (const [id, p] of Object.entries(PEOPLE)) people[id] = Object.assign({ id, x:p.home[0], y:p.home[1], path:[], carry:false, working:false, bubble:null, arr:null }, p);
-const deskOf = id => { const [hx,hy] = PEOPLE[id].home; return { x:hx-0.55, y:hy+0.2, w:1.3, d:0.8, h:13 }; };
-const visitOf = id => { const [hx,hy] = PEOPLE[id].home; return [hx+1.0, hy-0.1]; };
+const deskOf = id => { const [hx,hy] = PEOPLE[id].home; return id === "stratega" ? { x:hx-1.3, y:hy+0.25, w:2.6, d:1.2, h:17 } : { x:hx-0.55, y:hy+0.2, w:1.3, d:0.8, h:13 }; };
+const visitOf = id => { const [hx,hy] = PEOPLE[id].home; return id === "stratega" ? [12.55, 11.4] : [hx+1.0, hy-0.1]; };
 const robots = ROBOTS.map((r,k) => Object.assign({ x:9.25+k*0.45, y:0.85, state:"idle", bubble:null }, r));
 const robotById = Object.fromEntries(robots.map(r => [r.id, r]));
 const SHELF = i => ({ x:1+i*1.08, y:0.05, w:1.0, d:0.5 });
@@ -453,8 +528,8 @@ function follow(){
 function setWho(id){ focusId = id; const p = people[id], o = OTHER[id]; $("b-who").textContent = p ? p.nome : o[0]; $("b-whon").textContent = p ? p.ruolo : (id === "motore" ? (world.engine === "higgsfield" ? "Higgsfield" : "API OpenAI") : o[1]); }
 function refreshBoard(){
   $("b-img").textContent = `${world.frames} / 10`;
-  $("b-cr").textContent = world.engine === "higgsfield" ? String(world.credits).replace(".",",") : "a consumo";
-  $("b-crn").textContent = world.engine === "higgsfield" ? "3,5 a creativa su Higgsfield" : "API OpenAI, fatturata a parte";
+  $("b-cr").textContent = euro(world.frames * euroCreativa(world.engine));
+  $("b-crn").textContent = world.engine === "higgsfield" ? `Higgsfield · ${euro(euroCreativa("higgsfield"))} a creativa` : `API OpenAI a consumo · ${euro(euroCreativa("openai"))} a creativa`;
   $("b-ck").textContent = `${robots.filter(r => r.state === "ok").length} / 8`;
 }
 
@@ -519,10 +594,26 @@ async function askDavide(q, a){
   await sleep(1300);
   setWho("davide");
   say(people.davide, a, 1900); log(`Davide: ${a}`, "stop");
-  await sleep(1500);
+  await tickTodo(700);
+  await sleep(600);
   fromDavide().catch(() => {});
   await sleep(600);
 }
+/* la checklist di Davide si spunta da sola, voce per voce; Timbra la chiude subito */
+let todoDone = 0;
+async function tickTodo(gap=1150, stopWhen=null){
+  const s = STEPS[curStep]; if (!s.todo) return;
+  for (let k = todoDone; k < s.todo.length; k++){
+    await sleep(gap);
+    if (stopWhen && stopWhen()) return;
+    todoDone = k + 1;
+    const it = s.todo[k];
+    log(`Davide ✓ ${it.t}`, "stop");
+    (it.ed || []).forEach(e => log(`   → ${e}`, "stop"));
+    if (sideMode === "step") renderStepCard();
+  }
+}
+function todoAll(){ const s = STEPS[curStep]; if (s.todo){ todoDone = s.todo.length; if (sideMode === "step") renderStepCard(); } }
 async function davideStop(what, verdict, sub){
   setWho("regia");
   R().carry = true; R().carryCol = "#f07470";
@@ -534,8 +625,9 @@ async function davideStop(what, verdict, sub){
   log(`STOP · l'ufficio aspetta Davide: ${what}`, "stop");
   const st = $("stamp"); $("stampsub").textContent = sub; st.hidden = false;
   const pr = new Promise((res, rej) => { stampWait = { res, rej }; });
-  sleep(9000).then(() => doStamp(), () => {});
+  tickTodo(1150, () => !stampWait).then(() => sleep(1400)).then(() => doStamp(), () => {});
   await pr;
+  todoAll();
   st.hidden = true; showDim(false); world.davLit = false;
   say(people.davide, verdict, 2000);
   log(`Davide timbra: ${verdict}`, "stop");
@@ -548,7 +640,8 @@ $("stamp").addEventListener("click", doStamp);
 
 /* ---------- i passi (dalla skill discovery) ---------- */
 const STEPS = [
-  { n:"1", f:"capire", t:"Conosci il cliente", chi:"Regia e Davide", cosa:"La Regia apre il cassetto del cliente, rilegge la landing online, aggiornata a oggi, e scrive il brief con le parole di Davide.", entra:"_cliente.md · _progetto.md · landing", esce:"0-brief.md · landing-source.md",
+  { n:"1", f:"capire", t:"References del cliente", chi:"Regia e Davide", cosa:"La Regia apre il cassetto del cliente: scheda, regole 🔒, logo, foto e documenti. Rilegge la landing online, aggiornata a oggi, e scrive il brief con le parole di Davide.", entra:"_cliente.md · _progetto.md · landing", esce:"0-brief.md · landing-source.md",
+    todo:[{t:"Scrive in chat cliente, progetto e se è un lancio o un refresh"},{t:"Incolla il link della landing e i documenti nuovi del cliente (excel, matrici)"},{t:"Dice quante creative vuole: 10"}],
     run: async () => {
       setWho("regia"); log("Regia apre il cassetto del cliente nell'archivio clienti");
       await walk(R(), [EXIT, [9.9,3.0], [8.1,3.0], [8.1,1.4]]);
@@ -560,27 +653,28 @@ const STEPS = [
       await askDavide("Brief e numero di creative?", "10 creative, tutte diverse");
       log("_studio/0-brief.md scritto con le parole di Davide, alla lettera");
     } },
-  { n:"1b", f:"capire", t:"Voce dei clienti", chi:"Ascolto del mercato", cosa:"Raccoglie online le frasi vere dei clienti finali: problemi, parole del settore, obiezioni. Ogni frase porta la sua fonte.", entra:"brief · landing · documenti del cliente", esce:"voce-dei-clienti.md",
+  { n:"2", f:"capire", t:"Esiti del giro prima", chi:"Davide e uno script", cosa:"In un refresh si parte da qui: la Regia chiede a Davide quali creative hanno vinto, perso o non hanno speso, e copia le risposte alla lettera. In una campagna nuova non ci sono esiti e il set è esplorativo.", entra:"headlines.md", esce:"0-esiti.md",
+    todo:[{t:"Apre Gestione inserzioni di Meta sul giro prima"},{t:"Per ogni creativa dice se ha vinto, perso o non ha speso"},{t:"Aggiunge il perché quando lo sa: la Regia lo copia alla lettera"}],
+    run: async () => {
+      await askDavide("Com'è andato il giro prima?", "chi ha vinto, chi non ha speso");
+      log("Regia copia le risposte alla lettera in headlines.md");
+      await robot("esiti", "esiti in 0-esiti.md", "esiti del cliente a macchina in _studio/0-esiti.md");
+    } },
+  { n:"3", f:"capire", t:"Problemi e desideri dei clienti finali", chi:"Ascolto del mercato", cosa:"Raccoglie online, con le loro parole esatte, i problemi e i desideri dei clienti finali: frasi vere da recensioni, forum e commenti, ognuna con la fonte, più le parole del settore e le obiezioni. Il copywriter scrive partendo da queste parole. Una volta per campagna, poi ogni due mesi circa.", entra:"brief · landing · documenti del cliente", esce:"voce-dei-clienti.md",
     run: async () => {
       await convoca("ascolto");
       await read("ascolto", [[3,"Il mondo del decisore"]]);
       await work("ascolto", "recensioni, forum, gruppi: 12 ricerche, 10 pagine", 2000);
       await deliver("ascolto", "voce-dei-clienti.md");
     } },
-  { n:"2", f:"capire", t:"Archivio strategico", chi:"Stratega", cosa:"Disegna le persone che comprano dal cliente, i loro problemi e da 20 a 30 angoli per livello di consapevolezza.", entra:"landing-source · voce dei clienti", esce:"archivio-strategico.md",
+  { n:"4", f:"capire", t:"Archivio strategico", chi:"Stratega", cosa:"Disegna le persone che comprano dal cliente, i loro problemi e da 20 a 30 angoli per livello di consapevolezza.", entra:"landing-source · voce dei clienti", esce:"archivio-strategico.md",
     run: async () => {
       await convoca("stratega");
       await read("stratega", [[3,"⭐ includi gli inconsapevoli"],[3,"⭐ livelli di consapevolezza"],[3,"🔒 ragionamento da creative strategist"]]);
       await work("stratega", "3-4 persone, 20-30 angoli", 1900);
       await deliver("stratega", "archivio-strategico.md");
     } },
-  { n:"3", f:"decidere", t:"Esiti del giro prima", chi:"Davide e uno script", cosa:"La Regia chiede a Davide quali creative hanno vinto, perso o non hanno speso, e copia le risposte alla lettera.", entra:"headlines.md", esce:"0-esiti.md",
-    run: async () => {
-      await askDavide("Com'è andato il giro prima?", "chi ha vinto, chi non ha speso");
-      log("Regia copia le risposte alla lettera in headlines.md");
-      await robot("esiti", "esiti in 0-esiti.md", "esiti del cliente a macchina in _studio/0-esiti.md");
-    } },
-  { n:"4", f:"decidere", t:"Scout dei riferimenti", chi:"Scout", cosa:"Pesca 10 ads a caso dalla board Foreplay #validate, da momenti lontani fra loro, e conta le parole di ognuna.", entra:"solo il numero di creative", esce:"0-riferimenti.md",
+  { n:"5", f:"decidere", t:"Scout dell'ispirazione creativa", chi:"Scout", cosa:"Pesca 10 ads a caso dalla board Foreplay #validate, da momenti lontani fra loro, e conta le parole di ognuna.", entra:"solo il numero di creative", esce:"0-riferimenti.md",
     run: async () => {
       await convoca("scout", "pesca per 5 creative");
       const s = people.scout;
@@ -593,27 +687,33 @@ const STEPS = [
       await work("scout", "conto le parole, una per una", 1500);
       await deliver("scout", "0-riferimenti.md · 10 riferimenti");
     } },
-  { n:"5", f:"decidere", t:"Griglia del set", chi:"Stratega", cosa:"Per ogni creativa fissa persona, problema, angolo, livello, tipo e riferimento. Metà del set va in regia libera.", entra:"esiti · riferimenti · archivio", esce:"0-griglia.md · 1-strategia.md",
+  { n:"6", f:"decidere", t:"Griglia e controlli", chi:"Stratega, poi Regia e uno script", cosa:"Lo stratega decide COSA dice ogni creativa e A CHI: persona, problema, angolo, livello, numero di parole e riferimento. Metà del set va in regia libera. Poi la Regia controlla la griglia con i cancelli G0-G9 e uno script abbina creativa e riferimento coi numeri.", entra:"esiti · riferimenti · archivio", esce:"0-griglia.md · 0-abbinamento.md",
     run: async () => {
       await convoca("stratega");
       await read("stratega", [[3,"⭐ regia libera: metà del set"],[3,"⭐ 2 non-pubblicità per set"],["arch","errori frequenti del cliente"]]);
       await work("stratega", "5 righe Foreplay + 5 righe LIBERA", 1900);
       await deliver("stratega", "0-griglia.md · 11 colonne");
-    } },
-  { n:"6", f:"decidere", t:"Cancelli e abbinamento", chi:"Regia e uno script", cosa:"La Regia controlla i cancelli G0-G9; lo script motiva coi numeri l'abbinamento fra creativa e riferimento.", entra:"0-griglia.md", esce:"0-abbinamento.md",
-    run: async () => {
+
       setWho("regia"); await work("regia", "cancelli G0-G9", 1300);
       log("G9: 5 righe LIBERA su 10, il set passa");
       await robot("abbina", "parole contro parole", "abbinamento giustificato in numeri in 0-abbinamento.md");
     } },
-  { n:"7", f:"scrivere", t:"Copywriter", chi:"Copywriter", cosa:"Cerca almeno otto idee di partenza diverse, poi scrive tre versioni di testo per ogni creativa.", entra:"griglia · abbinamento", esce:"2-copy.md",
+  { n:"7", f:"scrivere", t:"Copywriter", chi:"Copywriter", cosa:"Per le 5 creative con riferimento Foreplay cerca almeno otto idee di partenza diverse, poi scrive tre versioni di testo per ognuna.", entra:"griglia · abbinamento", esce:"2-copy.md",
     run: async () => {
       await convoca("copy");
       await read("copy", [[2,"🔒 mai frasi da IA"],[2,"⭐ ritmo, regola del tre"],["arch","E1: testo più lungo del riferimento"]]);
       await work("copy", "8 ingressi, poi 3 testi a creativa", 2000);
       await deliver("copy", "2-copy.md");
     } },
-  { n:"8", f:"scrivere", t:"Controlli del testo", chi:"Script e controllo italiano", cosa:"Verificano promesse, segni da IA, parole vietate del cliente e italiano naturale.", entra:"2-copy.md", esce:"testi puliti",
+  { n:"8", f:"scrivere", t:"Regia libera", chi:"Regia", cosa:"La Regia scrive da sola le altre 5 creative: idea e testi a carta bianca, guidata da tre skill. Così anche le libere passano dai controlli e dalla validazione di Davide.", entra:"scheda cliente · banca copy validati · landing", esce:"2-copy-libere.md",
+    run: async () => {
+      setWho("regia");
+      await read("regia", [[3,"⭐ varianza visiva"],[4,"⭐ creativa a livelli"],[2,"skill: anti-slop e design gate"]]);
+      await work("regia", "pensiero laterale: OVVIA + 8 ingressi", 1700);
+      await work("regia", "testi delle 5 libere, diversi dalle Foreplay", 1700);
+      log("Le libere vanno nello stesso quaderno dei controlli: 10 testi su 10 arrivano a Davide");
+    } },
+  { n:"9", f:"scrivere", t:"Controlli del testo", chi:"Script e controllo italiano", cosa:"Verificano promesse, segni da IA, parole vietate del cliente e italiano naturale.", entra:"2-copy.md", esce:"testi puliti",
     run: async () => {
       await robot("valida", "promessa verificata", "ogni numero e ogni promessa trovati in landing-source.md");
       await robot("guard", "parole vietate dal cliente", "fuori «prova gratuita», «30 giorni», «amplificatori»");
@@ -622,31 +722,31 @@ const STEPS = [
       await work("italiano", "si dice così?", 1600);
       await deliver("italiano", "verdetti riga per riga");
     } },
-  { n:"9", f:"scrivere", t:"Davide valida i testi", chi:"Davide", dav:true, cosa:"Legge un PDF snello e per ogni testo sceglie, corregge o boccia. È l'unico stop prima delle immagini.", entra:"PDF dei testi da validare", esce:"_copy-validati.md",
+  { n:"10", f:"scrivere", t:"Davide valida i testi", chi:"Davide", dav:true, cosa:"Legge un PDF snello e per ogni testo sceglie, corregge o boccia. È l'unico stop prima delle immagini.", entra:"PDF dei testi da validare", esce:"_copy-validati.md",
+    todo:[{t:"Apre in Download «W49 - Pontoni - Black Friday - testi da validare.pdf»"},
+      {t:"Per ognuna delle 10 creative legge i testi sull'immagine, accanto alla forma del riferimento"},
+      {t:"Se un testo va bene, lascia vuoto il campo «La tua modifica»: 8 testi su 10"},
+      {t:"Se non va, scrive la sua versione nel campo: 2 testi su 10", ed:["C03 headline: «Senti di nuovo le voci a tavola» → «Torna a sentire chi ti parla a tavola»","C07 pulsante: «Scopri l'offerta» → «Prenota il controllo dell'udito»"]},
+      {t:"Spunta le caselle degli errori frequenti che ritrova (E1 testo troppo lungo)"},
+      {t:"Scrive nelle note il perché delle due modifiche: diventerà una regola"},
+      {t:"Salva il PDF e scrive in chat «ok vai»"}],
     run: async () => {
       await davideStop("PDF dei testi da validare", "✓ testi validati", "testi validati");
-      log("I testi corretti da Davide diventano intoccabili");
+      log("testi-pdf-ritorno.py legge il PDF: 8 testi validati così, 2 riscritti da Davide");
+      log("I testi corretti da Davide diventano intoccabili: l'art director li copia lettera per lettera");
     } },
-  { n:"9b", f:"disegnare", t:"Regia libera", chi:"Regia", cosa:"La Regia costruisce da sola 5 creative su 10: idea, testi e impaginazione a carta bianca, guidata da tre skill.", entra:"scheda cliente · banca copy validati · landing", esce:"2-copy-libere.md · 5 prompt",
-    run: async () => {
-      setWho("regia");
-      await read("regia", [[3,"⭐ varianza visiva"],[4,"⭐ creativa a livelli"],[2,"skill: anti-slop e design gate"]]);
-      await work("regia", "pensiero laterale: OVVIA + 8 ingressi", 1700);
-      await work("regia", "5 creative libere, diverse dalle Foreplay", 1700);
-      log("Le libere passano dagli stessi controlli: valida-copy, controllo italiano, impaginazione");
-    } },
-  { n:"10", f:"disegnare", t:"Art director", chi:"Art director", cosa:"Sceglie il concept fra sette famiglie, scrive il brief dell'immagine e il prompt attorno al testo approvato.", entra:"testi validati · riferimenti", esce:"concept-doc.md",
+  { n:"11", f:"disegnare", t:"Art director", chi:"Art director", cosa:"Decide COME si vede ogni creativa: sceglie il concept fra sette famiglie, scrive il brief dell'immagine e il prompt attorno al testo approvato. La Regia fa lo stesso per le 5 libere.", entra:"testi validati · riferimenti", esce:"concept-doc.md",
     run: async () => {
       await convoca("ad");
       await read("ad", [[4,"🔒 mai grazie, sempre sans"],[2,"logo PNG reale, mai disegnato"],["arch","Black Friday: senza logo"]]);
       await work("ad", "concept S1-S7, brief, prompt JSON", 2000);
       await deliver("ad", "concept-doc.md");
     } },
-  { n:"11", f:"disegnare", t:"Controllo dei prompt", chi:"Script", cosa:"Confronta lettera per lettera il testo del prompt con quello validato da Davide e misura la varianza del set.", entra:"concept-doc.md", esce:"prompt approvati",
+  { n:"12", f:"disegnare", t:"Controllo dei prompt", chi:"Script", cosa:"Confronta lettera per lettera il testo del prompt con quello validato da Davide e misura la varianza del set.", entra:"concept-doc.md", esce:"prompt approvati",
     run: async () => {
       await robot("prompt", "testo = copy validato", "testo del prompt uguale al copy validato, carattere per carattere");
     } },
-  { n:"12", f:"disegnare", t:"Generazione", chi:"Sala render", cosa:"Genera il set intero in alta qualità, in un solo giro. La macchina è cambiata a novembre, il resto dell'ufficio no.", entra:"prompt composti · reference reali", esce:"10 immagini in output/WXX",
+  { n:"13", f:"disegnare", t:"Generazione", chi:"Sala render", cosa:"Genera il set intero in alta qualità, in un solo giro, su Higgsfield oppure con l'API di OpenAI. Il costo si vede nel tabellone.", entra:"prompt composti · reference reali", esce:"10 immagini in output/WXX",
     run: async () => {
       setWho("regia");
       const at = [15.1, 3.5];
@@ -656,25 +756,22 @@ const STEPS = [
       setWho("motore");
       world.machineRun = true;
       const hf = world.engine === "higgsfield";
-      log(hf ? "Higgsfield via MCP · gpt_image_2_6 · 1536×1920 · xhigh · lotto in parallelo" : "API OpenAI · gpt-image-2.6 · 1536×1920 · xhigh · batch", "mo");
+      log(hf ? `Higgsfield via MCP · gpt_image_2_6 · 1536×1920 · xhigh · lotto in parallelo · ${euro(euroCreativa("higgsfield"))} a creativa` : `API OpenAI · gpt-image-2.6-sunburst · 1536×1920 · xhigh · ${euro(euroCreativa("openai"))} a creativa`, "mo");
       say(R(), hf ? "lotto su Higgsfield" : "batch su API OpenAI", 1800);
       for (let k = 0; k < 10; k++){
         await sleep(420);
         world.frames = k + 1;
-        if (world.engine === "higgsfield") world.credits = +(world.credits + 3.5).toFixed(1);
         refreshBoard();
       }
       world.machineRun = false;
-      log("10 immagini pronte: 5 da riferimenti Foreplay, 5 libere", "mo");
+      log(`10 immagini pronte: 5 da riferimenti Foreplay, 5 libere · costo del set ${euro(10 * euroCreativa(world.engine))}`, "mo");
       await walk(R(), [[15.1,6.15], EXIT, PEOPLE.regia.home]);
     } },
-  { n:"13", f:"consegnare", t:"Controlli a macchina", chi:"Script", cosa:"L'OCR legge il testo sull'immagine e lo confronta col copy validato. Segnala anche testo in più e creative troppo simili.", entra:"le 10 immagini", esce:"esito per creativa",
+  { n:"14", f:"consegnare", t:"Controlli, foto e logo reali", chi:"Script", cosa:"Gli script leggono il testo sull'immagine con l'OCR e lo confrontano col copy validato, segnalano testo in più e creative troppo simili. Poi inseriscono foto e logo veri del cliente e portano ogni creativa a 1440×1800.", entra:"le 10 immagini", esce:"PNG 1440×1800 controllati",
     run: async () => {
       await robot("ocr", "OCR contro il copy", "testo letto sull'immagine uguale al copy validato");
       log("Una creativa che non passa si rigenera una volta, col prompt corretto");
-    } },
-  { n:"14", f:"consegnare", t:"Foto e logo reali", chi:"Script", cosa:"Inseriscono foto e logo veri del cliente, portano ogni creativa a 1440×1800 e misurano logo e impaginazione.", entra:"immagini controllate", esce:"PNG 1440×1800",
-    run: async () => {
+
       await robot("logo", "export 1440×1800", "foto reali incollate, export 1440×1800");
       await robot("check", "logo e impaginazione", "Black Friday senza logo: AVVISO previsto · corpo minimo, livelli e margini OK");
     } },
@@ -685,18 +782,23 @@ const STEPS = [
       log("headlines.md: una riga per creativa con persona, angolo, quota, tipo, ipotesi");
       await work("regia", "PDF finale dei testi", 1300);
     } },
-  { n:"16", f:"consegnare", t:"Davide approva", chi:"Davide", dav:true, cosa:"Approva, chiede un ritocco o scarta. Le sue correzioni tornano nella memoria e nella banca dei testi validati.", entra:"set finito + PDF finale", esce:"Approvate/ · regole nuove",
+  { n:"16", f:"consegnare", t:"Approvazione finale di Davide", chi:"Davide", dav:true, cosa:"Approva, chiede un ritocco o scarta. Le sue correzioni tornano nella memoria e nella banca dei testi validati.", entra:"set finito + PDF finale", esce:"Approvate/ · regole nuove",
+    todo:[{t:"Apre la cartella output/W49 e il «… testi finali da modificare.pdf»"},
+      {t:"Guarda ogni creativa finita col suo testo accanto"},
+      {t:"Per ognuna sceglie: ✓ approva, → chiede un ritocco, ✗ scarta", ed:["8 approvate","C05 → «testo più grande, si legge male da telefono»","C09 ✗ «troppo simile alla C02»"]},
+      {t:"Spunta le caselle degli errori frequenti che vede"},
+      {t:"Salva il PDF e lo dice in chat: le approvate vanno in Approvate/"}],
     run: async () => {
       await davideStop("Set finito e PDF finale", "approvate · ritocchi · scartate", "verdetto finale");
       setWho("regia");
       log("Le correzioni di Davide tornano nella memoria", "bk");
       await fly(P(15.85,10.2,20), P(SHELF(5).x+0.5,0.55,32), AREAS[5].col);
       await fly(P(15.85,10.2,20), P(8.1,0.8,30), "#f07470");
-      log("Al giro dopo si riparte dal passo 3, con gli esiti nuovi");
-    } },
+      log("Al giro dopo si riparte dal passo 2, con gli esiti nuovi");
+    } }
 ];
 const FASE = { capire:"var(--capire)", decidere:"var(--decidere)", scrivere:"var(--scrivere)", disegnare:"var(--disegnare)", consegnare:"var(--consegnare)" };
-const ROBOT_STEP = { esiti:"3", abbina:"6", valida:"8", guard:"8", prompt:"11", ocr:"13", logo:"14", check:"14" };
+const ROBOT_STEP = { esiti:"2", abbina:"6", valida:"9", guard:"9", prompt:"12", ocr:"14", logo:"14", check:"14" };
 const idx = n => STEPS.findIndex(s => s.n === n);
 
 /* ---------- regia del replay ---------- */
@@ -705,7 +807,7 @@ function resetTo(i){
   for (const p of Object.values(people)){ [p.x,p.y] = p.home; p.carry = false; p.working = false; p.bubble = null; }
   robots.forEach(r => { r.state = idx(ROBOT_STEP[r.id]) < i ? "ok" : "idle"; r.bubble = null; });
   world.archOpen = i > 0; world.boardFlash = 0; world.machineRun = false; world.davLit = false; showDim(false); $("stamp").hidden = true;
-  world.frames = i > idx("12") ? 10 : 0;
+  world.frames = i > idx("13") ? 10 : 0;
   world.credits = world.engine === "higgsfield" ? world.frames * 3.5 : 0;
   refreshBoard();
 }
@@ -726,6 +828,8 @@ function jumpTo(i){ paused = false; syncPlay(); play(i); }
 
 /* ---------- interfaccia ---------- */
 const tl = $("timeline");
+const chips = [];
+const LINEE = { capire:["Linea 1","Capire il cliente"], decidere:["Linea 2","Decidere il set"], scrivere:["Linea 3","Scrivere i testi"], disegnare:["Linea 4","Creare le immagini"], consegnare:["Linea 5","Controllare e consegnare"] };
 STEPS.forEach((s,i) => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "chip" + (s.dav ? " dav" : "");
@@ -733,12 +837,18 @@ STEPS.forEach((s,i) => {
   b.innerHTML = `<span class="cn">${s.n === "9b" ? "9-bis" : s.n}</span><span class="ct">${s.t}</span>`;
   b.setAttribute("aria-label", `Vai al passo ${s.n}: ${s.t}`);
   b.addEventListener("click", () => jumpTo(i));
-  tl.appendChild(b);
+  let grp = tl.lastElementChild;
+  if (!grp || grp.dataset.f !== s.f){
+    grp = document.createElement("div"); grp.className = "tlg"; grp.dataset.f = s.f; grp.style.setProperty("--c", FASE[s.f]);
+    grp.innerHTML = `<div class="tlh"><b>${LINEE[s.f][0]}</b> ${LINEE[s.f][1]}</div><div class="tlc"></div>`;
+    tl.appendChild(grp);
+  }
+  grp.querySelector(".tlc").appendChild(b); chips.push(b);
 });
 let sideMode = "step";
 function setStep(i){
-  curStep = i;
-  [...tl.children].forEach((c,k) => { c.classList.toggle("on", k === i); c.classList.toggle("done", k < i); if (k === i) tl.scrollLeft = c.offsetLeft - tl.offsetLeft - tl.clientWidth/2 + c.clientWidth/2; });
+  curStep = i; todoDone = 0;
+  chips.forEach((c,k) => { c.classList.toggle("on", k === i); c.classList.toggle("done", k < i); if (k === i) tl.scrollLeft = c.offsetLeft - tl.offsetLeft - tl.clientWidth/2 + c.clientWidth/2; });
   const s = STEPS[i];
   $("b-step").textContent = s.n === "9b" ? "9-bis" : s.n; $("b-stepn").textContent = s.t;
   log(`── Passo ${s.n === "9b" ? "9-bis" : s.n} · ${s.t} · ${s.chi}`, "s");
@@ -751,6 +861,7 @@ function renderStepCard(){
   side.style.setProperty("--c", s.dav ? "var(--davide)" : FASE[s.f]);
   side.innerHTML = `<div class="eyebrow">Passo ${s.n === "9b" ? "9-bis" : s.n} · ${s.f}</div><h2>${s.t}</h2><p class="role">${s.chi}</p>
     <p>${s.cosa}</p><dl><dt>Entra</dt><dd>${s.entra}</dd><dt>Esce</dt><dd><code>${s.esce}</code></dd></dl>
+    ${s.todo ? `<h4>Cosa fa Davide</h4><ul class="todo">${s.todo.map((it,k) => `<li class="${k < todoDone ? "ok" : ""}"><span>${it.t}${k < todoDone && it.ed ? it.ed.map(e => `<span class="ed">${e}</span>`).join("") : ""}</span></li>`).join("")}</ul>` : ""}
     <p class="foot">Clicca una scrivania o un operatore qui sotto per aprire la sua tessera.</p>`;
 }
 function openCard(id){
@@ -766,38 +877,56 @@ function openCard(id){
 }
 
 /* operatori (anche per tastiera e telefono) */
-const OPS = [["regia","Regia","#5ec4c8"],["ascolto","Ascolto","#6fa8dc"],["scout","Scout","#b892e6"],["stratega","Stratega","#9b7fd8"],["copy","Copywriter","#7cc79c"],["italiano","Controllo italiano","#a5d6b8"],["ad","Art director","#eba862"],["officina","Officina script","#7cc79c"],["motore","Sala render","#eba862"],["davide","Davide","#f07470"],["brain","Second brain","#b892e6"],["archivio","Cassetto del cliente","#f07470"],["foreplay","Foreplay","#b892e6"]];
+const OPS = [
+  ["🎬 Direzione", [["regia","Regia","#5ec4c8"],["davide","Davide","#f07470"]]],
+  ["🧠 Strategia", [["ascolto","Ascolto del mercato","#6fa8dc"],["scout","Scout","#b892e6"],["foreplay","Foreplay","#f4efe6"],["stratega","Stratega","#9b7fd8"]]],
+  ["✏️ Squadra creativa", [["copy","Copywriter","#7cc79c"],["ad","Art director","#eba862"]]],
+  ["🚨 Polizia dei controlli", [["italiano","Controllo italiano","#a5d6b8"],["officina","Officina script","#e8c94a"]]],
+  ["🏭 Produzione", [["motore","Sala render","#e9f23a"]]],
+  ["📚 Memoria", [["brain","Second brain","#b892e6"],["archivio","Cassetto del cliente","#f07470"]]],
+];
 const opsEl = $("ops");
-OPS.forEach(([id,n,c]) => { const b = document.createElement("button"); b.type = "button"; b.className = "op"; b.style.setProperty("--c", c); b.innerHTML = `<i></i>${n}`; b.addEventListener("click", () => openCard(id)); opsEl.appendChild(b); });
+OPS.forEach(([nome, items]) => {
+  const grp = document.createElement("div"); grp.className = "opg";
+  grp.innerHTML = `<div class="opgh">${nome}</div>`;
+  const row = document.createElement("div"); row.className = "opgr";
+  items.forEach(([id,n,c]) => { const b = document.createElement("button"); b.type = "button"; b.className = "op"; b.style.setProperty("--c", c); b.innerHTML = `<i></i>${n}`; b.addEventListener("click", () => openCard(id)); row.appendChild(b); });
+  grp.appendChild(row); opsEl.appendChild(grp);
+});
 
 /* etichette sul pavimento */
 const ov = $("ov");
 const pct = (p) => `left:${(p.x/W*100).toFixed(2)}%;top:${(p.y/H*100).toFixed(2)}%`;
 const LABELS = [
-  ["brain","Second brain",P(4.2,0.3,60),"#b892e6"],["archivio","Archivio clienti",P(8.1,0.4,46),"#f07470"],["officina","Officina script",P(10.9,1.7,24),"#7cc79c"],
-  ["motore","Sala render",P(15.6,1.0,62),"#eba862"],["davide","Davide",P(15.9,10.6,42),"#f07470"],["foreplay","Foreplay #validate",P(0,9.8,50),"#b892e6"],
+  ["brain","Second brain",P(4.2,0.3,60),"#b892e6"],["archivio","Archivio clienti",P(8.1,0.4,46),"#f07470"],["officina","Officina script",P(10.0,2.6,26),"#e8c94a"],
+  ["motore","Sala render",P(15.6,1.0,62),"#eba862"],["davide","Davide",P(15.9,10.6,42),"#f07470"],["foreplay","Foreplay #validate",P(0,9.8,50),"#f4efe6"],
   ["regia","Regia",P(8.3,6.9,36),"#5ec4c8"],
   ...["ascolto","scout","stratega","copy","italiano","ad"].map(id => [id, PEOPLE[id].nome, P(PEOPLE[id].home[0]+0.1, PEOPLE[id].home[1]+0.7, 30), PEOPLE[id].col]),
 ];
 LABELS.forEach(([id,t,p,c]) => { const b = document.createElement("button"); b.type = "button"; b.className = "zl"; b.style.cssText = pct(p); b.style.setProperty("--c", c); b.innerHTML = `<i></i>${t}`; b.addEventListener("click", () => openCard(id)); ov.appendChild(b); });
+const SETTORI = [
+  ["🧠 Strategia", P(0.4,6.9,0), "#b892e6"], ["✏️ Squadra creativa", P(4.2,13.6,0), "#7cc79c"], ["👑 Stanza dello Stratega", P(10.1,13.75,0), "#b892e6"],
+  ["🚨 Polizia dei controlli", P(8.6,4.6,0), "#e8c94a"], ["🏭 Produzione", P(13.3,4.5,0), "#e9f23a"],
+  ["🎬 Regia", P(6.8,8.0,0), "#5ec4c8"], ["✋ Ufficio di Davide", P(13.3,13.7,0), "#f07470"],
+];
+SETTORI.forEach(([t,p,c]) => { const d = document.createElement("span"); d.className = "zs"; d.style.cssText = pct(p); d.style.setProperty("--c", c); d.textContent = t; ov.appendChild(d); });
 const mtagO = document.createElement("span"), mtagH = document.createElement("span");
 mtagO.className = "mtag"; mtagH.className = "mtag";
 mtagO.style.cssText = pct(P(14.35,1.25,44)); mtagH.style.cssText = pct(P(16.75,1.25,44));
 ov.append(mtagO, mtagH);
 function syncEngine(){
   const hf = world.engine === "higgsfield";
-  mtagO.textContent = hf ? "API OpenAI · fino al 26/11" : "API OpenAI · attiva";
-  mtagH.textContent = hf ? "Higgsfield · attiva" : "Higgsfield · spenta";
-  mtagO.className = "mtag " + (hf ? "off" : "on"); mtagH.className = "mtag " + (hf ? "on" : "off");
+  mtagO.innerHTML = hf ? "API OpenAI · pronta" : '<i class="led"></i>API OpenAI · attiva';
+  mtagH.innerHTML = hf ? '<i class="led"></i>Higgsfield · attiva' : "Higgsfield · pronta";
+  mtagO.className = "mtag " + (hf ? "off" : "on"); mtagH.className = "mtag hf " + (hf ? "on" : "off");
   document.querySelectorAll("[data-en]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.en === world.engine)));
   refreshBoard();
 }
 document.querySelectorAll("[data-en]").forEach(b => b.addEventListener("click", () => {
   if (world.engine === b.dataset.en) return;
   world.engine = b.dataset.en;
-  if (world.engine === "openai") world.credits = 0; else world.credits = world.frames * 3.5;
   syncEngine();
-  log(world.engine === "higgsfield" ? "Cambio macchina: Higgsfield. Il resto dell'ufficio resta com'è." : "Cambio macchina: API OpenAI, come fino al 26/11. Il resto dell'ufficio resta com'è.", "mo");
+  log(world.engine === "higgsfield" ? `Motore: Higgsfield · circa ${euro(euroCreativa("higgsfield"))} a creativa` : `Motore: API OpenAI · a consumo, circa ${euro(euroCreativa("openai"))} a creativa`, "mo");
   if (sideMode === "card") openCard("motore");
 }));
 
@@ -822,16 +951,41 @@ function showDim(on){
   dim.style.opacity = on ? "1" : "0";
 }
 
+/* icone pixel dei riquadri */
+const PX = {
+  davide:{ c:{a:"#f07470",b:"#8f3633",k:"#1d0f0f"}, r:[
+    "....aaaa....","...aaaaaa...","...aaaaaa...","....aaaa....",".....bb.....",".....bb.....",
+    "..aaaaaaaa..",".aaaaaaaaaa.",".bbbbbbbbbb.","............",".kkkkkkkkkk.","............"]},
+  immagini:{ c:{w:"#f4efe6",p:"#5ec4c8",k:"#1c1c28",y:"#e9f23a"}, r:[
+    "wwwwww......","wkkkkw......","wkykkwpppppp","wkkkkwpkkkkp","wwwwwwpkkykp","......pkkkkp",
+    "wwwwwwpppppp","wkkkkw......","wkkykwpppppp","wkkkkwpkkkkp","wwwwwwpkykkp","......pppppp"]},
+  motore:{ c:{y:"#e9f23a",o:"#eba862",k:"#1c1c28"}, r:[
+    ".....yy.....","..y.yyyy.y..","...yyyyyy...",".yyyykkyyyy.","..yyk..kyy..","yyyk....kyyy",
+    "yyyk....kyyy","..yyk..kyy..",".yyyykkyyyy.","...yyyyyy...","..y.yyyy.y..",".....yy....."]},
+  clienti:{ c:{k:"#1f1b17",r:"#f07470",y:"#f6c515"}, r:[
+    "kkkkkkkkkkkk","k..........k","k...rrrr...k","k..........k","kkkkkkkkkkkk","k..........k",
+    "k...yyyy...k","k..........k","kkkkkkkkkkkk","k..........k","k...rrrr...k","kkkkkkkkkkkk"]},
+};
+document.querySelectorAll("[data-px]").forEach(el => {
+  const ic = PX[el.dataset.px]; if (!ic) return;
+  let r = "";
+  ic.r.forEach((row,y) => [...row].forEach((ch,x) => { if (ic.c[ch]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ic.c[ch]}"/>`; }));
+  el.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true">${r}</svg>`;
+});
+
 /* controlli */
-const playBtn = $("play");
-function syncPlay(){ playBtn.textContent = paused ? (ended ? "Rivedi" : "Play") : "Pausa"; }
-playBtn.addEventListener("click", () => { if (ended){ jumpTo(0); return; } paused = !paused; syncPlay(); });
-$("restart").addEventListener("click", () => { logEl.innerHTML = ""; jumpTo(0); });
+function syncPlay(){ document.querySelectorAll(".js-play").forEach(b => { b.textContent = ended ? "Fine" : paused ? "Play" : "Pausa"; b.disabled = ended; }); }
+document.querySelectorAll(".js-play").forEach(b => b.addEventListener("click", () => { if (ended) return; paused = !paused; syncPlay(); }));
+document.querySelectorAll(".js-restart").forEach(b => b.addEventListener("click", () => { logEl.innerHTML = ""; jumpTo(0); }));
 document.querySelectorAll("[data-sp]").forEach(b => b.addEventListener("click", () => { speed = +b.dataset.sp; document.querySelectorAll("[data-sp]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); }));
 
 /* ---------- disegno ---------- */
 function zone(i,j){
   if (i >= 13 && j < 5) return (i+j)%2 ? "#3c4357" : "#373e51";
+  if (i >= 9 && i <= 12 && j <= 4) return (i+j)%2 ? "#3f4459" : "#3a3f53";      // polizia dei controlli
+  if (i >= 10 && i <= 12 && j >= 11) return (i+j)%2 ? "#51417a" : "#4b3b73";    // stanza dello stratega
+  if (i <= 3 && j >= 3) return (i+j)%2 ? "#463f64" : "#41395e";                 // strategia
+  if (i >= 4 && i <= 9 && j >= 10) return (i+j)%2 ? "#33504b" : "#2f4a45";      // squadra creativa
   if (i >= 13 && j >= 8) return (i+j)%2 ? "#4a3040" : "#452c3b";
   if (i >= 6 && i <= 10 && j >= 5 && j <= 8) return (i+j)%2 ? "#38456a" : "#344064";
   return (i+j)%2 ? "#5b4636" : "#554131";
@@ -860,6 +1014,15 @@ function drawFloorWalls(){
   }
   // pavimento
   for (let i=0;i<18;i++) for (let j=0;j<14;j++) poly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)], zone(i,j));
+  // nastro giallo e nero attorno alla polizia dei controlli
+  const tape = (x0,y0,x1,y1) => { const n = Math.round(Math.hypot(x1-x0,y1-y0)/0.25); for (let k=0;k<n;k++){ const a=k/n, b=(k+1)/n, ax=x0+(x1-x0)*a, ay=y0+(y1-y0)*a, bx=x0+(x1-x0)*b, by=y0+(y1-y0)*b, ox = y1===y0 ? 0 : 0.09, oy = y1===y0 ? 0.09 : 0; poly([P(ax-ox,ay-oy),P(bx-ox,by-oy),P(bx+ox,by+oy),P(ax+ox,ay+oy)], k%2 ? "#141623" : "#e8c94a"); } };
+  tape(9,0.05,9,5); tape(9,5,13,5);
+  { const run = robots.some(r => r.state === "run"), t = Math.floor(NOW/140);
+    const led = k => run ? ((k + t) % 2 ? "#ff5a4f" : "#ffd04a") : ((k + Math.floor(NOW/600)) % 4 ? "#ffcf5a" : "#fff3b8");
+    for (let k=0;k<16;k++) faceY(9.1+k*0.24, 9.28+k*0.24, 0.001, 50, 53, led(k));
+    for (let k=0;k<20;k++){ const pt = k < 10 ? P(9.1, 0.25+k*0.5) : P(9.2+(k-10)*0.4, 5.1);
+      const c = led(k); g.fillStyle = run ? "rgba(255,90,79,.22)" : "rgba(255,207,90,.16)"; g.fillRect(Math.round(pt.x)-3, Math.round(pt.y)-3, 7, 5);
+      g.fillStyle = c; g.fillRect(Math.round(pt.x)-1, Math.round(pt.y)-1, 2, 2); } }
   // orologio
   const ck = P(11.2,0,44); g.fillStyle="#e8e2d2"; g.fillRect(Math.round(ck.x)-3,Math.round(ck.y)-3,7,7); g.fillStyle="#22253a"; g.fillRect(Math.round(ck.x),Math.round(ck.y)-2,1,3); g.fillRect(Math.round(ck.x),Math.round(ck.y),2,1);
 }
@@ -892,6 +1055,7 @@ function drawDesk(id){
 }
 function drawPerson(p){
   const s = P(p.x,p.y); const x = Math.round(s.x); let y = Math.round(s.y);
+  const big = p.id === "stratega"; if (big){ g.save(); g.translate(x, s.y); g.scale(1.45, 1.45); g.translate(-x, -s.y); }
   const walking = p.path.length > 0, t = NOW/1000;
   const bob = walking ? Math.floor(t*8)%2 : (p.working ? Math.floor(t*5)%2 : 0);
   y -= bob;
@@ -915,6 +1079,7 @@ function drawPerson(p){
     case "hood": g.fillStyle=shade(p.shirt,.85); g.fillRect(x-4,y-16,1,6); g.fillRect(x+3,y-16,1,6); break;
   }
   if (p.carry){ g.fillStyle="#fffaf0"; g.fillRect(x-2,y-25,6,7); g.fillStyle=p.carryCol||"#999"; g.fillRect(x-1,y-23,4,1); g.fillRect(x-1,y-21,3,1); }
+  if (big) g.restore();
 }
 function drawRobot(r){
   const s = P(r.x,r.y); const x = Math.round(s.x); let y = Math.round(s.y);
@@ -930,7 +1095,7 @@ function drawRobot(r){
   g.fillStyle= r.state === "ok" ? "#7cc79c" : (run ? "#f2c94c" : "#5b6078"); g.fillRect(x-1,y-15,2,1);
 }
 function drawMachine(x, on, run, col){
-  box(x,0.5,1.7,1.5,38, on ? "#4a5170" : "#3a3e52");
+  box(x,0.5,1.7,1.5,38, on ? "#4a5170" : "#3a3d52");
   faceY(x+0.2,x+1.5,2.0,14,32,"#12141f");
   if (on){
     const t = Math.floor(NOW/(run ? 90 : 400));
@@ -947,7 +1112,7 @@ function drawFrames(){
     const x = Math.round(s.x), y = Math.round(s.y);
     g.fillStyle="rgba(0,0,0,.3)"; g.fillRect(x-3,y-1,8,2);
     g.fillStyle="#f6f1e4"; g.fillRect(x-3,y-11,7,10);
-    g.fillStyle= k < 5 ? "#b892e6" : "#5ec4c8"; g.fillRect(x-3,y-11,7,2);
+    g.fillStyle= k < 5 ? "#f4efe6" : "#5fcf7a"; g.fillRect(x-3,y-11,7,2);
     g.fillStyle="#d8d2c2"; g.fillRect(x-2,y-7,5,1); g.fillRect(x-2,y-5,3,1);
   }
 }
@@ -961,6 +1126,8 @@ function render(){
   add(8.1+0.5, () => { box(7.6,0.1,1.0,0.7,36,"#5b6a8a"); for (let r=0;r<3;r++) faceY(7.7,8.5,0.8,6+r*10,13+r*10,"#6d7ea3"); if (world.archOpen){ box(7.7,0.8,0.8,0.45,7,"#f07470",17); } });
   add(10.75+1.6+0.6, () => { box(9.0,1.2,3.6,0.8,12,"#6f7896"); faceY(9.1,12.5,2.0,2,10,"#565e7a"); });
   robots.forEach(r => add(r.x+r.y, () => drawRobot(r)));
+  add(0.6, () => { const on = robots.some(r => r.state === "run"); const a = Math.floor(NOW/180)%2; box(10.6,0.02,0.5,0.2,6, on ? (a ? "#ff5a4f" : "#ffd04a") : "#7a3a36", 44); box(10.75,0.02,0.2,0.2,3,"#22253a",50); });
+  for (let j=0;j<5;j++) add(15.7+j+0.5-0.2, () => faceX(15.7,j,j+1,0,30,"rgba(150,190,230,.22)"));
   // sala render: pareti di vetro a segmenti
   for (let j=0;j<5;j++) add(13+j+0.5-0.2, () => faceX(13,j,j+1,0,26,"rgba(150,190,230,.16)"));
   for (const [a,b] of [[13,14.5],[15.7,18]]) for (let i=a;i<b;i+=1){ const e = Math.min(b,i+1); add(i+5+(e-i)/2+0.1, () => faceY(i,e,5,0,26,"rgba(150,190,230,.16)")); }
@@ -977,7 +1144,10 @@ function render(){
     for (let k=0;k<3;k++){ box(7.35+k*0.72,6.4,0.55,0.14,12,"#2c2f44",15); faceY(7.39+k*0.72,7.86+k*0.72,6.54,17,26, ["#5ec4c8","#b892e6","#eba862"][k]); }
   });
   ["ascolto","scout","stratega","copy","italiano","ad"].forEach(id => { const d = deskOf(id); add(d.x+d.w/2+d.y+d.d/2, () => drawDesk(id)); });
-  add(4.7+11.6+0.4, () => { box(4.7,11.5,0.12,0.9,30,"#e8e2d2"); faceY(4.72,4.8,12.4,14,28,"#f8f6f0"); });
+  for (let k=10;k<13;k++){ const a=k, b=k+1; if (b <= 12.2) add(a+0.5+10.9-0.2, () => faceY(a,b,10.9,0,30,"rgba(184,146,230,.2)")); else add(a+0.5+10.9-0.2, () => faceY(a,12.2,10.9,0,30,"rgba(184,146,230,.2)")); }
+  for (let j=11;j<14;j++) add(10+j+0.5-0.2, () => faceX(10,j-(j===11?0.1:0),j+1,0,30,"rgba(184,146,230,.2)"));
+  add(10.15+11.9, () => { box(10.12,11.2,0.12,1.9,34,"#e8e2d2"); faceX(10.25,11.3,13.0,16,32,"#f8f6f0"); faceX(10.251,11.5,12.6,27,28,"#9b7fd8"); faceX(10.251,11.5,12.2,23,24,"#7cc79c"); faceX(10.251,11.5,12.8,19,20,"#eba862"); });
+  add(11.55+12.6+0.6+0.01, () => { box(11.0,12.05,0.36,0.14,11,"#2c2f44",17); faceY(11.03,11.33,12.19,19,26, people.stratega.working ? "#b892e6" : "#3d4466"); box(11.5,12.05,0.36,0.14,11,"#2c2f44",17); faceY(11.53,11.83,12.19,19,26, people.stratega.working ? "#e0d0f5" : "#3d4466"); });
   add(0.8+13.0, () => plant(0.6,12.9)); add(12.3+7.1, () => plant(12.2,6.9)); add(17.4+13.4, () => plant(17.3,13.3));
   Object.values(people).forEach(p => add(p.x+p.y, () => drawPerson(p)));
   items.sort((a,b) => a.d - b.d).forEach(it => it.fn());
